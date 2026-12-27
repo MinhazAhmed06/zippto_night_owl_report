@@ -1,0 +1,18 @@
+check,exceptions
+Unparsed times or unknown stores,0
+City aliases mapping to multiple cities,0
+Unrecognized flags or statuses,0
+Missing or mismatched non-test dimensions,0
+Customers missing assignment or assigned late,0
+Unknown assignees,0
+Invalid delivered fields,0
+Bad refund suffix or sign,0
+Unmatched refunds,0
+Excess refunded,0
+Unexpected delivery window,0
+Missing prices or assignments,0
+Delivery fee exceptions,0
+Unaccounted deliveries,0
+Missing store nights,0
+Missing fixed cost in paise,0.0
+Wrong refund total in paise,0.0

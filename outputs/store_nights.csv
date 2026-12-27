@@ -1,0 +1,5 @@
+city,store_nights,empty,minimum,maximum,orders,store_cost
+Bengaluru,224,0,24,66,10070,515200.0
+Gurugram,224,0,10,35,5239,515200.0
+Hyderabad,224,0,12,34,5061,515200.0
+Mumbai,224,0,21,61,8973,515200.0

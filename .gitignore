@@ -1,0 +1,14 @@
+.venv*/
+.tmp/
+.cache/
+local/
+__pycache__/
+*.sqlite*
+*.db
+.env*
+.streamlit/secrets.toml
+.DS_Store
+
+START_HERE.md
+aiopen/
+UPLOAD_TO_GITHUB/

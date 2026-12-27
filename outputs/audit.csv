@@ -1,0 +1,24 @@
+check_name,affected
+raw,340249
+extra IDs,3702
+exact extra copies,1133
+UTC raw,102224
+UTC changes IST date,10423
+UTC changes band,17710
+UTC crosses launch,201
+city relabelled,102359
+raw test,917
+raw cancelled,8793
+raw refund,10128
+unique events,336547
+unique test,900
+non-test cancelled,8661
+unique refund,10005
+full refunds,66
+refund crosses band,4303
+refund crosses launch,33
+refund after study,36
+clean deliveries,316981
+post deliveries,173726
+expected store nights,896
+empty store nights,0

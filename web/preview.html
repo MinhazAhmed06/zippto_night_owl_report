@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zippto · Night Owl | Operations</title>
+<style>
+:root{--ink:#112f36;--muted:#49656b;--accent:#007468;--red:#ad412d;--paper:#f6f7f2;--line:#dce5df}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+header{background:var(--ink);color:white;padding:17px 0}
+header div,main{width:min(94%,1190px);margin:auto}header div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header span,.eyebrow,small{font-size:12px;letter-spacing:1.2px;font-weight:680}header span{color:#c1e9de}
+header b{font-size:19px;letter-spacing:3px}main{padding:24px 0 40px}h1,h2,p{margin:0}h1{font-size:clamp(30px,4vw,46px);letter-spacing:-1.7px;line-height:1.15}h2{font-size:19px;letter-spacing:-.5px}
+p{color:var(--muted);font-size:13px;line-height:1.55}.eyebrow{color:var(--accent);margin-bottom:6px}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:20px 0}
+label{color:var(--muted);font-weight:590;font-size:13px}select,button{font:inherit;font-size:14px;color:var(--ink);border:1px solid #b6c8c3;border-radius:7px;background:white;padding:9px 12px;cursor:pointer}
+select:focus,button:focus{outline:3px solid #53cda1}label select{width:100%;display:block;margin-top:4px}
+button{background:transparent;color:var(--accent);font-weight:650}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.card,section{border-radius:12px;background:white;border:1px solid var(--line);padding:17px}
+.card{display:flex;flex-direction:column;justify-content:space-between}.card span{font-size:12px;color:var(--muted);font-weight:600}
+.card strong{font-size:clamp(17px,1.75vw,23px);letter-spacing:-.6px;padding-top:6px;white-space:nowrap}
+.card.hero{background:var(--ink);border-color:var(--ink);color:white}
+.card.hero span{color:#c8e2de}#summary{padding:10px 0 4px}
+.charts{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(325px,1fr);gap:15px}
+section{margin-top:14px;padding:21px;min-width:0}
+#trend svg{width:100%;display:block;margin:10px 0 2px;overflow:visible}
+svg text{font-size:12px;fill:var(--muted);font-family:inherit}
+#bridge div{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #edf2ec}
+#bridge div:last-child{border:0;font-weight:720}#bridge{margin:8px 0}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px;margin:13px 0}
+th,td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--line)}
+th{text-transform:uppercase;font-size:11px;letter-spacing:.5px;color:var(--muted);background:var(--paper)}
+th:first-child,td:first-child{text-align:left}td:first-child{font-weight:660}
+.neg{color:var(--red)}.pos{color:var(--accent)}
+tr[data-jump]{cursor:pointer}tr[data-jump] td:first-child{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+tr:hover{background:#eef8f6}details{margin-top:20px;color:var(--muted);font-size:14px}summary{cursor:pointer;font-weight:bold}details p{margin:8px 0}
+@media(max-width:980px){.cards{grid-template-columns:repeat(3,1fr)}.card strong{font-size:21px}}
+@media(max-width:760px){.charts{display:block}.controls,.cards{grid-template-columns:repeat(2,1fr);gap:8px}section{padding:14px}.card{padding:13px}.card strong{font-size:18px}header span{font-size:10px}}
+</style>
+<header><div><b>ZIPPTO</b><span>OPERATIONS &nbsp; / &nbsp; 28 SEP – 22 NOV 2026 &nbsp; · &nbsp; IST</span></div></header>
+<main>
+<div class="row"><div><div class="eyebrow">DELIVERY ECONOMICS</div><h1>Night Owl</h1></div><button id="reset">Reset filters</button></div>
+<div class="controls"><label>City<select id="city"></select></label><label>Hour band<select id="band"></select></label>
+<label>Launch week<select id="week"></select></label><label>Experiment group<select id="arm"></select></label></div>
+<div class="cards" id="cards"></div><p id="summary" aria-live="polite"></p>
+<div class="charts">
+<section><div class="row"><h2>Weekly trend</h2><select id="metric" aria-label="Trend metric"></select></div>
+<div id="trend"></div><p id="legend"></p></section>
+<section><h2>Contribution per order</h2><div id="bridge"></div><p>Goods margin is 22% of discounted GMV. Store costs are shared within each store-night.</p></section>
+</div>
+<section><div class="row"><h2 id="detail"></h2><button id="up" hidden>Back to cities</button></div><div id="geo" class="scroll"></div>
+<p id="guide"></p><div id="store" class="scroll"></div></section>
+<details><summary>Metric definitions and limitations</summary>
+<p>Includes delivered orders placed from 28 September through 22 November 2026. Night is 00:00 to 03:59:59 IST. GMV is gross, AOV is gross GMV per delivery and net GMV deducts refunds against the original sale.</p>
+<p>Repeat counts customers with two or more deliveries among buyers in the selected slice. On time means delivered by the promise, which is 15 minutes at night and 10 by day.</p>
+<p>The experiment filter shows delivered orders. To evaluate the offer, include every assigned user and compare contribution before fixed costs. See the experiment page of the report for uncertainty and the Streamlit app for the data chat.</p>
+</details>
+</main>
+<script>
+const D=__AGGREGATES__;
+const E=id=>document.getElementById(id), money=n=>(n<0?'−':'')+'₹'+Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const labels=['Orders','GMV','AOV','CM / order','Repeat','On time','Net GMV','Contribution'];
+function metrics(r){return [r.orders,r.gmv,r.gmv/r.orders,r.cm/r.orders,100*r.repeaters/r.buyers,100*r.on_time/r.orders,r.gmv-r.refund,r.cm]}
+function fmt(k,v){return k===0?v.toLocaleString('en-IN'):k===4||k===5?v.toFixed(2)+'%':money(v)}
+const weeks=['All 8 weeks','W1 · 28 Sep','W2 · 05 Oct','W3 · 12 Oct','W4 · 19 Oct','W5 · 26 Oct','W6 · 02 Nov','W7 · 09 Nov','W8 · 16 Nov'];
+function options(id,vals){E(id).innerHTML=vals.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')}
+options('city',[['All','All cities'],...['Bengaluru','Gurugram','Hyderabad','Mumbai'].map(c=>[c,c])]);
+options('band',[['Night','Night · 00–04'],['Day','Day · 04–24'],['All','All hours']]);
+options('week',weeks.map((v,i)=>[i||'All',v]));options('arm',[['All','Both groups'],['free_delivery','Free delivery'],['control','Control']]);
+options('metric',labels.map((v,i)=>[i,v]));
+let store='All';
+function pick(f){return D.filter(r=>Object.entries(f).every(([k,v])=>v==='*'?r[k]!=='All':r[k]===v))}
+function table(rows,key,title,clickable){
+return '<table><thead><tr><th>'+title+'</th>'+labels.map(l=>'<th>'+l+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr '+(clickable?'tabindex="0" data-jump="'+r[key]+'"':'')+'><td>'+(key==='week'?weeks[+r.week]:r[key])+'</td>'+metrics(r).map((v,i)=>'<td class="'+(v<0?'neg':i===3?'pos':'')+'">'+fmt(i,v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function trend(rows,k,week){
+const values=rows.map(r=>metrics(r)[k]),lo=Math.min(0,...values),hi=Math.max(0,...values),at=n=>203-155*(n-lo)/(hi-lo||1);
+let svg='<svg viewBox="0 0 650 251" role="img" aria-label="Weekly '+labels[k]+'"><path d="M10 '+at(0)+' H640" stroke="#b4c9c3"/>';
+values.forEach((v,i)=>{let x=47+79*i,y=at(v),h=Math.abs(y-at(0)),selected=week==='All'||week===String(i+1),short=Math.abs(v)>100000? (v/100000).toFixed(1)+'L':Math.abs(v)>1000? (v/1000).toFixed(2)+'k':v.toFixed(2);
+svg+='<g><title>'+weeks[i+1]+' · '+fmt(k,v)+'</title><rect x="'+(x-21)+'" y="'+Math.min(y,at(0))+'" width="42" rx="3" height="'+h+'" fill="'+(v<0?'#b34229':'#007468')+'" opacity="'+(selected?1:.28)+'"/><text text-anchor="middle" x="'+x+'" y="'+(y+(v<0?16:-9))+'">'+short+'</text><text x="'+x+'" y="242" text-anchor="middle">W'+(i+1)+'</text></g>'});
+E('trend').innerHTML=svg+'</svg>';E('legend').textContent=labels[k]+' · '+(k===0?'deliveries':k===4||k===5?'percent':'INR')+' · k = thousand, L = lakh. Hover for exact values. The trend keeps all weeks visible.'
+}
+function render(){
+let f={city:E('city').value,store_id:'All',band:E('band').value,week:E('week').value,arm:E('arm').value};
+let r=pick(f)[0],n=r.orders,k=+E('metric').value;
+E('cards').innerHTML=metrics(r).slice(0,6).map((v,i)=>'<div class="card '+(i===3?'hero':'')+'"><span>'+labels[i]+'</span><strong>'+fmt(i,v)+'</strong></div>').join('');
+E('summary').textContent=fmt(0,r.repeaters)+' repeat buyers among '+fmt(0,r.buyers)+' buyers   ·   Net GMV '+money(r.gmv-r.refund)+'   ·   '+(100*r.refund/r.gmv).toFixed(2)+'% of GMV refunded';
+E('bridge').innerHTML=[['GMV',r.gmv],['Discounts',-r.discount],['Goods margin',r.revenue-r.fee],['Delivery fees',r.fee],['Rider',-r.rider],['Packaging',-r.packaging],['Night store',-r.store_share],['Contribution',r.cm]].map(([s,v])=>'<div><span>'+s+'</span><b class="'+(v<0?'neg':'')+'">'+money(v/n)+'</b></div>').join('');
+trend(pick({...f,week:'*'}),k,f.week);
+const all=f.city==='All',key=all?'city':'store_id',rows=pick({...f,[key]:'*'}).sort((a,b)=>metrics(b)[k]-metrics(a)[k]);
+E('detail').textContent=all?'City detail':f.city+' · store detail';E('up').hidden=all;
+E('geo').innerHTML=table(rows,key,all?'City':'Store',true);
+E('guide').textContent=all?'Select a city to see its stores.':'Select a store to see all eight weeks.';
+E('store').innerHTML=store==='All'?'':table(pick({...f,store_id:store,week:'*'}),'week',store,false);
+document.querySelectorAll('tr[data-jump]').forEach(tr=>{tr.onclick=()=>{if(all){E('city').value=tr.dataset.jump}else{store=tr.dataset.jump}render()};tr.onkeydown=e=>{if(e.key==='Enter')tr.click()}})
+}
+function reset(){for(let k of ['city','week','arm'])E(k).value='All';E('band').value='Night';E('metric').value='3';store='All';render()}
+for(let id of ['city','band','week','arm','metric'])E(id).onchange=()=>{store='All';render()};
+E('up').onclick=()=>{E('city').value='All';store='All';render()};E('reset').onclick=reset;reset();
+</script></html>

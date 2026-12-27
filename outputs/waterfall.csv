@@ -1,0 +1,6 @@
+action,before,change,after
+Raw input,0,340249,340249
+Remove extra IDs,340249,-3702,336547
+Exclude tests,336547,-900,335647
+Exclude cancelled,335647,-8661,326986
+Separate refund events,326986,-10005,316981

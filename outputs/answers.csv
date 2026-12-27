@@ -1,0 +1,36 @@
+question,metric,answer,sqlite_query
+01,"Delivered orders after cleaning, full 16 weeks","[{""delivered_orders"": 316981}]",SELECT count(*) AS delivered_orders FROM delivered;
+02,"Net GMV by city since launch, INR","[{""city_rank"": 1, ""city"": ""Bengaluru"", ""net_gmv"": 32123771.74}, {""city_rank"": 2, ""city"": ""Mumbai"", ""net_gmv"": 29164027.49}, {""city_rank"": 3, ""city"": ""Gurugram"", ""net_gmv"": 17017372.66}, {""city_rank"": 4, ""city"": ""Hyderabad"", ""net_gmv"": 16815852.52}]","SELECT rank() OVER (ORDER BY round(sum(gmv-refund),2) DESC) AS city_rank,
+       city,round(sum(gmv-refund),2) AS net_gmv
+FROM post GROUP BY city ORDER BY city_rank;"
+03,Night share since launch,"[{""night_orders"": 29343, ""orders"": 173726, ""night_pct"": 16.8904}]","SELECT sum(band='Night') AS night_orders,count(*) AS orders,
+       round(100.0*sum(band='Night')/count(*),4) AS night_pct FROM post;"
+04,"Gross AOV since launch, INR","[{""band"": ""Night"", ""aov"": 475.08}, {""band"": ""Day"", ""aov"": 575.3}]","SELECT band,round(avg(gmv),2) AS aov FROM post GROUP BY band ORDER BY band DESC;"
+05,"On-time rate since launch, inclusive of the promised minute","[{""band"": ""Night"", ""on_time"": 23566, ""orders"": 29343, ""on_time_pct"": 80.3122}, {""band"": ""Day"", ""on_time"": 96136, ""orders"": 144383, ""on_time_pct"": 66.584}]","SELECT band,sum(on_time) AS on_time,count(*) AS orders,round(100*avg(on_time),4) AS on_time_pct
+FROM post GROUP BY band ORDER BY band DESC;"
+06,"Contribution per order since launch, INR including all store-nights","[{""band"": ""Night"", ""cm_per_order"": -21.52}, {""band"": ""Day"", ""cm_per_order"": 97.17}]","SELECT band,round(sum(cm)/sum(n),2) AS cm_per_order
+FROM ledger GROUP BY band ORDER BY band DESC;"
+07,"Lowest contribution per night order since launch, INR","[{""city"": ""Hyderabad"", ""cm_per_order"": -52.14}]","SELECT city,round(sum(cm)/sum(n),2) AS cm_per_order
+FROM ledger WHERE band='Night' GROUP BY city ORDER BY sum(cm)/sum(n) LIMIT 1;"
+08,Repeat among post-launch night buyers,"[{""repeaters"": 7687, ""buyers"": 8968, ""repeat_pct"": 85.7159}]","WITH buyers AS (
+  SELECT customer_id,count(*) AS n FROM post WHERE band='Night' GROUP BY customer_id
+)
+SELECT sum(n>=2) AS repeaters,count(*) AS buyers,
+       round(100.0*sum(n>=2)/count(*),4) AS repeat_pct FROM buyers;"
+09,Refunded value as a share of gross GMV since launch,"[{""band"": ""Night"", ""refunded"": 378998.28, ""gmv"": 13940154.26, ""refund_pct"": 2.7188}, {""band"": ""Day"", ""refunded"": 1503782.75, ""gmv"": 83063651.18, ""refund_pct"": 1.8104}]","SELECT band,round(sum(refund),2) AS refunded,round(sum(gmv),2) AS gmv,
+       round(100.0*sum(refund)/sum(gmv),4) AS refund_pct
+FROM post GROUP BY band ORDER BY band DESC;"
+10,Duplicate event rows removed before test and status filters,"[{""duplicates"": 3702}]",SELECT count(*)-count(DISTINCT order_id) AS duplicates FROM raw;
+11,UTC rows in the untouched input,"[{""utc_rows"": 102224}]","SELECT count(*) AS utc_rows FROM raw WHERE substr(created_at,-1)='Z';"
+12,Night orders per assigned customer and relative lift since launch,"[{""free_delivery"": 0.746706, ""control"": 0.650129, ""lift_pct"": 14.855}]","WITH rates AS (
+  SELECT a.experiment_group,count(p.order_id)*1.0/count(DISTINCT a.customer_id) AS rate
+  FROM assignments a LEFT JOIN post p
+    ON a.customer_id=p.customer_id AND p.band='Night'
+  GROUP BY a.experiment_group
+), arms AS (
+  SELECT max(CASE WHEN experiment_group='free_delivery' THEN rate END) AS treatment,
+         max(CASE WHEN experiment_group='control' THEN rate END) AS control
+  FROM rates
+)
+SELECT round(treatment,6) AS free_delivery,round(control,6) AS control,
+       round(100*(treatment/control-1),4) AS lift_pct FROM arms;"
