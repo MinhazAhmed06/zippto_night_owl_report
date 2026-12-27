@@ -2,6 +2,11 @@
 
 **India AI Open · Data Analyst** &nbsp; | &nbsp; Four cities · 42,000 assigned customers · 16 weeks of orders
 
+**Author:** Minhazuddin Ahmed
+
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://zipptonightowlreport.streamlit.app/)
+
+
 **End the blanket fee waiver and test paid nights city by city.** Over eight weeks the night service lost ₹631,513.43 after store costs. Waiving the fee raised night orders per assigned user by 14.85% but reduced night contribution before shared costs by ₹12.48 per assigned user. The experiment identifies the effect of the offer. The value of opening a store overnight remains a separate decision.
 
 [Read the report](report/Zippto_Night_Owl.pdf) · [One-page CFO memo](report/CFO_memo.pdf) · [12 answers and queries](report/Answer_table.pdf) · [Answer CSV](outputs/answers.csv)
